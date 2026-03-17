@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kolko i Krzyzyk Online 4x4</title>
+  <style>
+    :root {
+      --cross: #dc2626;
+      --circle: #2563eb;
+      --panel: rgba(255, 255, 255, 0.86);
+      --panel-strong: rgba(255, 255, 255, 0.94);
+      --border: #000000;
+      --text: #111111;
+      --shadow: rgba(0, 0, 0, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        linear-gradient(rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.12)),
+        url("background.jpg") center center / cover no-repeat fixed;
+    }
+
+    .app {
+      width: min(94vw, 940px);
+      background: var(--panel);
+      border: 4px solid var(--border);
+      border-radius: 26px;
+      padding: 24px;
+      box-shadow: 0 20px 44px var(--shadow);
+      backdrop-filter: blur(5px);
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    h1,
+    h2,
+    p {
+      margin-top: 0;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+      font-size: clamp(2rem, 4vw, 3.3rem);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      text-align: center;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .hero p {
+      font-size: 1.02rem;
+      max-width: 680px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.7);
+      padding: 10px 14px;
+      border-radius: 14px;
+    }
+
+    .menu-buttons {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      max-width: 720px;
+      margin: 0 auto 20px;
+    }
+
+    .card {
+      background: var(--panel-strong);
+      border: 4px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.16);
+    }
+
+    .card h2 {
+      margin-bottom: 10px;
+      font-size: 1.35rem;
+    }
+
+    .card p {
+      min-height: 66px;
+      line-height: 1.45;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      width: 100%;
+      border: 3px solid var(--border);
+      border-radius: 999px;
+      padding: 13px 18px;
+      background: #ffffff;
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      background: #f1f1f1;
+    }
+
+    button.secondary {
+      background: #f6f6f6;
+    }
+
+    .join-box {
+      max-width: 520px;
+      margin: 0 auto;
+      display: grid;
+      gap: 12px;
+    }
+
+    .join-box input {
+      width: 100%;
+      padding: 14px 16px;
+      border: 3px solid var(--border);
+      border-radius: 16px;
+      background: #ffffff;
+      text-transform: uppercase;
+      text-align: center;
+      letter-spacing: 0.2em;
+      font-weight: 700;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .status-area {
+      display: grid;
+      gap: 10px;
+      min-width: 270px;
+    }
+
+    .info-box,
+    .code-box {
+      background: var(--panel-strong);
+      border: 3px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 16px;
+    }
+
+    .code {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 8px 12px;
+      border: 3px solid var(--border);
+      border-radius: 14px;
+      background: #ffffff;
+      font-weight: 900;
+      font-size: 1.35rem;
+      letter-spacing: 0.18em;
+    }
+
+    .legend {
+      margin: 8px 0 0;
+    }
+
+    .cross-text {
+      color: var(--cross);
+      font-weight: 700;
+    }
+
+    .circle-text {
+      color: var(--circle);
+      font-weight: 700;
+    }
+
+    .board-shell {
+      display: grid;
+      justify-content: center;
+      margin: 24px 0 18px;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(64px, 120px));
+      gap: 10px;
+      padding: 16px;
+      border: 5px solid var(--border);
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.95);
+    }
+
+    .cell {
+      width: min(18vw, 110px);
+      height: min(18vw, 110px);
+      min-width: 64px;
+      min-height: 64px;
+      border: 4px solid var(--border);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.98);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .cell:hover {
+      transform: translateY(-2px);
+      background: #f3f3f3;
+    }
+
+    .cell.disabled {
+      cursor: default;
+    }
+
+    .cell.winner {
+      background: #fff1a8;
+    }
+
+    .mark {
+      width: 70%;
+      height: 70%;
+      position: relative;
+    }
+
+    .mark.cross::before,
+    .mark.cross::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 12%;
+      height: 100%;
+      background: var(--cross);
+      border-radius: 999px;
+      transform-origin: center;
+    }
+
+    .mark.cross::before {
+      transform: translate(-50%, -50%) rotate(45deg);
+    }
+
+    .mark.cross::after {
+      transform: translate(-50%, -50%) rotate(-45deg);
+    }
+
+    .mark.circle {
+      border: 10px solid var(--circle);
+      border-radius: 50%;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .message {
+      text-align: center;
+      padding: 12px 14px;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.9);
+      min-height: 48px;
+    }
+
+    @media (max-width: 640px) {
+      .app {
+        padding: 18px;
+        border-radius: 20px;
+      }
+
+      .board {
+        gap: 8px;
+        padding: 10px;
+      }
+
+      .cell {
+        border-radius: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="screen active" id="menuScreen">
+      <div class="hero">
+        <h1>Kolko i Krzyzyk Online</h1>
+        <p>Plansza ma 16 pol, ale wygrywa dalej 3 w rzedzie. Ty jako host grasz czerwonym X, druga osoba po kodzie dolacza jako niebieskie O.</p>
+      </div>
+
+      <div class="menu-buttons">
+        <article class="card">
+          <h2>Stworz gre</h2>
+          <p>Wygenerujesz jednorazowy kod pokoju. Wysylasz go drugiej osobie i czekasz, az dolaczy.</p>
+          <button id="createGameBtn" type="button">Stworz gre</button>
+        </article>
+
+        <article class="card">
+          <h2>Dolacz do gry</h2>
+          <p>Wpisujesz kod, ktory dostales od hosta, i od razu wpadasz do jego pokoju jako O.</p>
+          <button id="openJoinBtn" type="button" class="secondary">Dolacz do gry</button>
+        </article>
+      </div>
+
+      <div class="join-box" id="joinBox" hidden>
+        <input id="roomCodeInput" type="text" maxlength="6" placeholder="WPISZ KOD">
+        <button id="joinGameBtn" type="button">Wejdz do pokoju</button>
+      </div>
+    </section>
+
+    <section class="screen" id="gameScreen">
+      <div class="topbar">
+        <div>
+          <h2>Pokoj online</h2>
+          <p id="playerRoleText">Ladowanie roli gracza...</p>
+          <p class="legend">
+            <span class="cross-text">X = czerwony</span>
+            |
+            <span class="circle-text">O = niebieskie kolko</span>
+          </p>
+        </div>
+
+        <div class="status-area">
+          <div class="code-box">
+            <div>Twoj kod pokoju:</div>
+            <div class="code" id="roomCodeDisplay">------</div>
+          </div>
+          <div class="info-box" id="statusBox">Laczenie z pokojem...</div>
+        </div>
+      </div>
+
+      <div class="board-shell">
+        <div class="board" id="board" aria-label="Plansza do gry online"></div>
+      </div>
+
+      <div class="actions">
+        <button id="restartBtn" type="button">Nowa runda</button>
+        <button id="leaveBtn" type="button" class="secondary">Wroc do startu</button>
+      </div>
+
+      <div class="message" id="messageBox">Czekam na ruchy graczy.</div>
+    </section>
+  </main>
+
+  <script>
+    const size = 4;
+    const winLength = 3;
+
+    const menuScreen = document.getElementById("menuScreen");
+    const gameScreen = document.getElementById("gameScreen");
+    const createGameBtn = document.getElementById("createGameBtn");
+    const openJoinBtn = document.getElementById("openJoinBtn");
+    const joinGameBtn = document.getElementById("joinGameBtn");
+    const joinBox = document.getElementById("joinBox");
+    const roomCodeInput = document.getElementById("roomCodeInput");
+    const boardElement = document.getElementById("board");
+    const roomCodeDisplay = document.getElementById("roomCodeDisplay");
+    const statusBox = document.getElementById("statusBox");
+    const messageBox = document.getElementById("messageBox");
+    const playerRoleText = document.getElementById("playerRoleText");
+    const restartBtn = document.getElementById("restartBtn");
+    const leaveBtn = document.getElementById("leaveBtn");
+
+    let pollTimer = null;
+    let state = null;
+    let currentRoomCode = "";
+    let playerSymbol = "";
+    let myPlayerId = "";
+    let lastVersion = -1;
+
+    function showScreen(screen) {
+      menuScreen.classList.toggle("active", screen === "menu");
+      gameScreen.classList.toggle("active", screen === "game");
+    }
+
+    function updateMessage(text) {
+      messageBox.textContent = text;
+    }
+
+    function updateStatus(text) {
+      statusBox.textContent = text;
+    }
+
+    function getWinningLine(board) {
+      const directions = [
+        [0, 1],
+        [1, 0],
+        [1, 1],
+        [1, -1]
+      ];
+
+      for (let row = 0; row < size; row += 1) {
+        for (let col = 0; col < size; col += 1) {
+          const current = board[row * size + col];
+          if (!current) {
+            continue;
+          }
+
+          for (const [dRow, dCol] of directions) {
+            const line = [row * size + col];
+
+            for (let step = 1; step < winLength; step += 1) {
+              const nextRow = row + dRow * step;
+              const nextCol = col + dCol * step;
+
+              if (
+                nextRow < 0 ||
+                nextRow >= size ||
+                nextCol < 0 ||
+                nextCol >= size
+              ) {
+                break;
+              }
+
+              const nextIndex = nextRow * size + nextCol;
+              if (board[nextIndex] !== current) {
+                break;
+              }
+
+              line.push(nextIndex);
+            }
+
+            if (line.length === winLength) {
+              return line;
+            }
+          }
+        }
+      }
+
+      return null;
+    }
+
+    function renderBoard() {
+      if (!state) {
+        return;
+      }
+
+      const winningCells = state.winnerLine || [];
+      boardElement.innerHTML = "";
+
+      state.board.forEach((value, index) => {
+        const cell = document.createElement("button");
+        cell.type = "button";
+        cell.className = "cell";
+
+        if (winningCells.includes(index)) {
+          cell.classList.add("winner");
+        }
+
+        const isMyTurn = state.currentTurn === playerSymbol;
+        const waitingForOpponent = state.players.length < 2;
+        const locked = Boolean(
+          value ||
+          state.winner ||
+          state.isDraw ||
+          waitingForOpponent ||
+          !isMyTurn
+        );
+
+        if (locked) {
+          cell.classList.add("disabled");
+        }
+
+        if (value) {
+          const mark = document.createElement("span");
+          mark.className = value === "X" ? "mark cross" : "mark circle";
+          cell.appendChild(mark);
+        }
+
+        cell.addEventListener("click", () => {
+          if (!locked) {
+            makeMove(index);
+          }
+        });
+
+        boardElement.appendChild(cell);
+      });
+    }
+
+    function refreshGameView() {
+      if (!state) {
+        return;
+      }
+
+      roomCodeDisplay.textContent = currentRoomCode;
+      playerRoleText.textContent = playerSymbol === "X"
+        ? "Grasz jako czerwony X. Drugi gracz dolaczy jako niebieskie O."
+        : "Grasz jako niebieskie O. Host jest czerwonym X.";
+
+      if (state.players.length < 2) {
+        updateStatus("Czekam na drugiego gracza...");
+        updateMessage("Wyslij kod pokoju drugiej osobie i poczekaj, az dolaczy.");
+      } else if (state.winner) {
+        updateStatus(`Wygral gracz ${state.winner}`);
+        updateMessage(state.winner === playerSymbol ? "Wygrales te runde." : "Ta runde wygral przeciwnik.");
+      } else if (state.isDraw) {
+        updateStatus("Remis");
+        updateMessage("Plansza jest pelna. Mozecie kliknac Nowa runda.");
+      } else if (state.currentTurn === playerSymbol) {
+        updateStatus(`Twoj ruch (${playerSymbol})`);
+        updateMessage("Twoja kolej. Kliknij puste pole.");
+      } else {
+        updateStatus(`Ruch przeciwnika (${state.currentTurn})`);
+        updateMessage("Poczekaj chwile na ruch drugiej osoby.");
+      }
+
+      renderBoard();
+    }
+
+    async function requestJson(url, options = {}) {
+      const response = await fetch(url, {
+        headers: {
+          "Content-Type": "application/json"
+        },
+        ...options
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || "Wystapil blad serwera.");
+      }
+
+      return data;
+    }
+
+    async function createGame() {
+      try {
+        const data = await requestJson("/api/create", {
+          method: "POST"
+        });
+
+        currentRoomCode = data.roomCode;
+        playerSymbol = data.playerSymbol;
+        myPlayerId = data.playerId;
+        state = data.state;
+        lastVersion = state.version;
+        showScreen("game");
+        refreshGameView();
+        startPolling();
+      } catch (error) {
+        updateMessage(error.message);
+      }
+    }
+
+    async function joinGame() {
+      const code = roomCodeInput.value.trim().toUpperCase();
+      if (!code) {
+        roomCodeInput.focus();
+        return;
+      }
+
+      try {
+        const data = await requestJson("/api/join", {
+          method: "POST",
+          body: JSON.stringify({ roomCode: code })
+        });
+
+        currentRoomCode = data.roomCode;
+        playerSymbol = data.playerSymbol;
+        myPlayerId = data.playerId;
+        state = data.state;
+        lastVersion = state.version;
+        showScreen("game");
+        refreshGameView();
+        startPolling();
+      } catch (error) {
+        updateMessage(error.message);
+      }
+    }
+
+    async function makeMove(index) {
+      try {
+        const data = await requestJson("/api/move", {
+          method: "POST",
+          body: JSON.stringify({
+            roomCode: currentRoomCode,
+            playerId: myPlayerId,
+            index
+          })
+        });
+
+        state = data.state;
+        lastVersion = state.version;
+        refreshGameView();
+      } catch (error) {
+        updateMessage(error.message);
+      }
+    }
+
+    async function restartRound() {
+      if (!currentRoomCode || !myPlayerId) {
+        return;
+      }
+
+      try {
+        const data = await requestJson("/api/restart", {
+          method: "POST",
+          body: JSON.stringify({
+            roomCode: currentRoomCode,
+            playerId: myPlayerId
+          })
+        });
+
+        state = data.state;
+        lastVersion = state.version;
+        refreshGameView();
+      } catch (error) {
+        updateMessage(error.message);
+      }
+    }
+
+    async function pollState() {
+      if (!currentRoomCode || !myPlayerId) {
+        return;
+      }
+
+      try {
+        const data = await requestJson(`/api/state?roomCode=${encodeURIComponent(currentRoomCode)}&playerId=${encodeURIComponent(myPlayerId)}&version=${encodeURIComponent(lastVersion)}`);
+
+        if (data.state && data.state.version !== lastVersion) {
+          state = data.state;
+          lastVersion = state.version;
+          refreshGameView();
+        }
+      } catch (error) {
+        updateMessage(error.message);
+      }
+    }
+
+    function startPolling() {
+      stopPolling();
+      pollTimer = setInterval(pollState, 1200);
+    }
+
+    function stopPolling() {
+      if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+    }
+
+    function resetToMenu() {
+      stopPolling();
+      state = null;
+      currentRoomCode = "";
+      playerSymbol = "";
+      myPlayerId = "";
+      lastVersion = -1;
+      roomCodeInput.value = "";
+      joinBox.hidden = true;
+      showScreen("menu");
+      updateMessage("Mozesz stworzyc nowa gre albo dolaczyc po kodzie.");
+    }
+
+    createGameBtn.addEventListener("click", createGame);
+    openJoinBtn.addEventListener("click", () => {
+      joinBox.hidden = false;
+      roomCodeInput.focus();
+    });
+    joinGameBtn.addEventListener("click", joinGame);
+    restartBtn.addEventListener("click", restartRound);
+    leaveBtn.addEventListener("click", resetToMenu);
+    roomCodeInput.addEventListener("input", () => {
+      roomCodeInput.value = roomCodeInput.value.replace(/[^a-z0-9]/gi, "").toUpperCase();
+    });
+    roomCodeInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        joinGame();
+      }
+    });
+
+    updateMessage("Wybierz, czy chcesz stworzyc gre, czy dolaczyc do gry po kodzie.");
+  </script>
+</body>
+</html>
